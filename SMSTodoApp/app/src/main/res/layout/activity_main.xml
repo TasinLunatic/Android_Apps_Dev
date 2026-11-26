@@ -74,7 +74,6 @@
             android:scrollbars="vertical" />
     </FrameLayout>
 
-    <!-- Floating Action Button -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAdd"
         android:layout_width="wrap_content"
