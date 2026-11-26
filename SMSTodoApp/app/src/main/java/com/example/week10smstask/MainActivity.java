@@ -7,15 +7,18 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -24,6 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -31,18 +35,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Main screen of the SMS To-Do application.
- * Displays tasks received via SMS in a modern RecyclerView.
- * Automatically refreshes when a new TODO SMS arrives.
- */
 public class MainActivity extends AppCompatActivity {
 
     private static final int REQUEST_SMS = 1001;
-    private static final int REQUEST_NOTIFICATION = 1002;
 
     private RecyclerView recyclerView;
     private LinearLayout emptyState;
+    private FloatingActionButton fabAdd;
     private TaskAdapter adapter;
     private final List<SMSBean> taskList = new ArrayList<>();
 
@@ -51,38 +50,89 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Setup Toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // Find views
         recyclerView = findViewById(R.id.recyclerView);
         emptyState = findViewById(R.id.emptyState);
+        fabAdd = findViewById(R.id.fabAdd);
 
-        // Setup RecyclerView
         adapter = new TaskAdapter();
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
 
-        // Request permissions
+        // Click + button to open form
+        fabAdd.setOnClickListener(v -> showAddTaskDialog());
+
         requestSmsPermission();
 
-        // Observe status changes from SMSReceiver
         SMSTaskStatusRepository.getInstance().getStatus().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String s) {
-                // A new task was added → refresh the list
                 refreshTaskList();
             }
         });
 
-        // Initial load
         refreshTaskList();
     }
 
-    /**
-     * Request necessary SMS (and notification) permissions at runtime.
-     */
+    // ==================== Add Task Form ====================
+    private void showAddTaskDialog() {
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_add_task, null);
+
+        final EditText etTitle = dialogView.findViewById(R.id.etTitle);
+        final EditText etDetails = dialogView.findViewById(R.id.etDetails);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("New Task")
+                .setView(dialogView)
+                .setPositiveButton("Save", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String title = etTitle.getText().toString().trim();
+                String details = etDetails.getText().toString().trim();
+
+                if (TextUtils.isEmpty(title)) {
+                    etTitle.setError("Please enter at least a title");
+                    etTitle.requestFocus();
+                    return;
+                }
+
+                String taskContent;
+                if (TextUtils.isEmpty(details)) {
+                    taskContent = title;
+                } else {
+                    taskContent = title + "\n" + details;
+                }
+
+                saveManualTask(taskContent);
+                Toast.makeText(MainActivity.this, "Task saved", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void saveManualTask(String taskContent) {
+        MySQLiteOpenHelper helper = new MySQLiteOpenHelper(this);
+        SQLiteDatabase db = helper.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put(MySQLiteOpenHelper.COL_TASK, taskContent);
+        values.put(MySQLiteOpenHelper.COL_DONE, 0);
+        values.put(MySQLiteOpenHelper.COL_CREATED, System.currentTimeMillis());
+
+        db.insert(MySQLiteOpenHelper.TABLE_NAME, null, values);
+        db.close();
+
+        refreshTaskList();
+    }
+
+    // ==================== Permission ====================
     private void requestSmsPermission() {
         List<String> permissionsNeeded = new ArrayList<>();
 
@@ -94,8 +144,6 @@ public class MainActivity extends AppCompatActivity {
                 != PackageManager.PERMISSION_GRANTED) {
             permissionsNeeded.add(Manifest.permission.READ_SMS);
         }
-
-        // Android 13+ requires POST_NOTIFICATIONS
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
@@ -105,8 +153,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (!permissionsNeeded.isEmpty()) {
             ActivityCompat.requestPermissions(this,
-                    permissionsNeeded.toArray(new String[0]),
-                    REQUEST_SMS);
+                    permissionsNeeded.toArray(new String[0]), REQUEST_SMS);
         }
     }
 
@@ -123,16 +170,12 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             if (!allGranted) {
-                Toast.makeText(this,
-                        "SMS permission is required to receive TODO tasks",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "SMS permission is required", Toast.LENGTH_LONG).show();
             }
         }
     }
 
-    /**
-     * Read all tasks from SQLite and update the RecyclerView.
-     */
+    // ==================== Database & List ====================
     private void refreshTaskList() {
         taskList.clear();
 
@@ -148,7 +191,7 @@ public class MainActivity extends AppCompatActivity {
                         MySQLiteOpenHelper.COL_CREATED
                 },
                 null, null, null, null,
-                MySQLiteOpenHelper.COL_ID + " DESC"   // newest first
+                MySQLiteOpenHelper.COL_ID + " DESC"
         );
 
         while (cursor.moveToNext()) {
@@ -175,36 +218,26 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Update the "done" status of a task in the database.
-     */
     private void updateTaskDone(int id, boolean isDone) {
         MySQLiteOpenHelper helper = new MySQLiteOpenHelper(this);
         SQLiteDatabase db = helper.getWritableDatabase();
-
         ContentValues values = new ContentValues();
         values.put(MySQLiteOpenHelper.COL_DONE, isDone ? 1 : 0);
         db.update(MySQLiteOpenHelper.TABLE_NAME, values,
-                MySQLiteOpenHelper.COL_ID + "=?",
-                new String[]{String.valueOf(id)});
+                MySQLiteOpenHelper.COL_ID + "=?", new String[]{String.valueOf(id)});
         db.close();
     }
 
-    /**
-     * Delete a task from the database.
-     */
     private void deleteTask(int id) {
         MySQLiteOpenHelper helper = new MySQLiteOpenHelper(this);
         SQLiteDatabase db = helper.getWritableDatabase();
         db.delete(MySQLiteOpenHelper.TABLE_NAME,
-                MySQLiteOpenHelper.COL_ID + "=?",
-                new String[]{String.valueOf(id)});
+                MySQLiteOpenHelper.COL_ID + "=?", new String[]{String.valueOf(id)});
         db.close();
         refreshTaskList();
     }
 
-    // ======================== RecyclerView Adapter ========================
-
+    // ==================== Adapter ====================
     private class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
 
         @NonNull
@@ -221,16 +254,12 @@ public class MainActivity extends AppCompatActivity {
 
             holder.tvTask.setText(bean.getTask());
 
-            // Format creation time
             SimpleDateFormat sdf = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault());
-            String timeStr = sdf.format(new Date(bean.getCreatedAt()));
-            holder.tvTime.setText(timeStr);
+            holder.tvTime.setText(sdf.format(new Date(bean.getCreatedAt())));
 
-            // Avoid triggering listener while setting checked state
             holder.cbDone.setOnCheckedChangeListener(null);
             holder.cbDone.setChecked(bean.isDone());
 
-            // Visual feedback for completed tasks
             if (bean.isDone()) {
                 holder.tvTask.setAlpha(0.45f);
                 holder.tvTask.setPaintFlags(
@@ -247,9 +276,8 @@ public class MainActivity extends AppCompatActivity {
                 notifyItemChanged(holder.getAdapterPosition());
             });
 
-            // Long press to delete
             holder.itemView.setOnLongClickListener(v -> {
-                new androidx.appcompat.app.AlertDialog.Builder(MainActivity.this)
+                new AlertDialog.Builder(MainActivity.this)
                         .setTitle("Delete Task")
                         .setMessage("Are you sure you want to delete this task?")
                         .setPositiveButton("Delete", (dialog, which) -> {
@@ -268,8 +296,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         class ViewHolder extends RecyclerView.ViewHolder {
-            TextView tvTask;
-            TextView tvTime;
+            TextView tvTask, tvTime;
             CheckBox cbDone;
 
             ViewHolder(@NonNull View itemView) {
