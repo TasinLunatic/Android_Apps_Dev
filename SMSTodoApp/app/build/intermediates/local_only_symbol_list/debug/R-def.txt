@@ -1,0 +1,32 @@
+R_DEF: Internal format may change without notice
+local
+color background
+color black
+color purple_200
+color purple_500
+color purple_700
+color teal_200
+color teal_500
+color teal_700
+color white
+drawable ic_launcher_foreground
+id cbDone
+id emptyState
+id priorityBar
+id recyclerView
+id toolbar
+id tvTask
+id tvTime
+layout activity_main
+layout item_task
+mipmap ic_launcher
+mipmap ic_launcher_round
+string app_name
+string empty_icon
+string empty_subtitle
+string empty_title
+string permission_hint
+string toolbar_title
+style Theme.BroadcastDemo
+xml backup_rules
+xml data_extraction_rules

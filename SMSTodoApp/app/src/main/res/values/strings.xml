@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Broadcast Receiver Demo</string>
+    <string name="toolbar_title">Broadcast Receiver</string>
+    <string name="empty_title">No tasks received yet</string>
+    <string name="empty_subtitle">This app demonstrates BroadcastReceiver.\n\nSend an SMS starting with TODO\nExample: TODO Buy milk</string>
+    <string name="empty_icon">Empty state icon</string>
+    <string name="permission_hint">SMS permission is required for the BroadcastReceiver to work</string>
+</resources>
