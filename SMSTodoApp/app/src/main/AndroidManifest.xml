@@ -2,10 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- SMS permissions -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.READ_SMS" />
-    <!-- Android 13+ notification permission -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -29,7 +28,6 @@
             </intent-filter>
         </activity>
 
-        <!-- SMS Broadcast Receiver -->
         <receiver
             android:name=".SMSReceiver"
             android:exported="true"
@@ -40,5 +38,4 @@
         </receiver>
 
     </application>
-
 </manifest>

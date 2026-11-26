@@ -7,7 +7,9 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Build;
 import android.os.Bundle;
+import android.telephony.SmsManager;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -61,7 +63,6 @@ public class MainActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
 
-        // Click + button to open form
         fabAdd.setOnClickListener(v -> showAddTaskDialog());
 
         requestSmsPermission();
@@ -82,6 +83,7 @@ public class MainActivity extends AppCompatActivity {
 
         final EditText etTitle = dialogView.findViewById(R.id.etTitle);
         final EditText etDetails = dialogView.findViewById(R.id.etDetails);
+        final EditText etPhone = dialogView.findViewById(R.id.etPhone);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("New Task")
@@ -94,6 +96,7 @@ public class MainActivity extends AppCompatActivity {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String title = etTitle.getText().toString().trim();
                 String details = etDetails.getText().toString().trim();
+                String phone = etPhone.getText().toString().trim();
 
                 if (TextUtils.isEmpty(title)) {
                     etTitle.setError("Please enter at least a title");
@@ -108,7 +111,14 @@ public class MainActivity extends AppCompatActivity {
                     taskContent = title + "\n" + details;
                 }
 
+                // 1. Save to database
                 saveManualTask(taskContent);
+
+                // 2. Send SMS if phone number is entered
+                if (!TextUtils.isEmpty(phone)) {
+                    sendTaskSms(phone, title, details);
+                }
+
                 Toast.makeText(MainActivity.this, "Task saved", Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
             });
@@ -132,6 +142,42 @@ public class MainActivity extends AppCompatActivity {
         refreshTaskList();
     }
 
+    /**
+     * Send SMS with task info to the given phone number
+     */
+    private void sendTaskSms(String phoneNumber, String title, String details) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.SEND_SMS}, 2001);
+            Toast.makeText(this, "Please grant SMS permission, then try again", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        try {
+            String message = "New Task:\n" + title;
+            if (!TextUtils.isEmpty(details)) {
+                message += "\n" + details;
+            }
+
+            SmsManager smsManager = SmsManager.getDefault();
+            ArrayList<String> parts = smsManager.divideMessage(message);
+
+            if (parts.size() > 1) {
+                smsManager.sendMultipartTextMessage(phoneNumber, null, parts, null, null);
+            } else {
+                smsManager.sendTextMessage(phoneNumber, null, message, null, null);
+            }
+
+            Toast.makeText(this, "SMS sent to " + phoneNumber, Toast.LENGTH_SHORT).show();
+            Log.i("MainActivity", "SMS sent to " + phoneNumber);
+
+        } catch (Exception e) {
+            Toast.makeText(this, "Failed to send SMS: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Log.e("MainActivity", "SMS send failed", e);
+        }
+    }
+
     // ==================== Permission ====================
     private void requestSmsPermission() {
         List<String> permissionsNeeded = new ArrayList<>();
@@ -143,6 +189,10 @@ public class MainActivity extends AppCompatActivity {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS)
                 != PackageManager.PERMISSION_GRANTED) {
             permissionsNeeded.add(Manifest.permission.READ_SMS);
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
+                != PackageManager.PERMISSION_GRANTED) {
+            permissionsNeeded.add(Manifest.permission.SEND_SMS);
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
