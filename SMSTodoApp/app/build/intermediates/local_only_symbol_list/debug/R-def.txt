@@ -12,12 +12,16 @@ color white
 drawable ic_launcher_foreground
 id cbDone
 id emptyState
+id etDetails
+id etTitle
+id fabAdd
 id priorityBar
 id recyclerView
 id toolbar
 id tvTask
 id tvTime
 layout activity_main
+layout dialog_add_task
 layout item_task
 mipmap ic_launcher
 mipmap ic_launcher_round

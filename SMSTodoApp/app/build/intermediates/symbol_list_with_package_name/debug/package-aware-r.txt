@@ -3255,9 +3255,12 @@ id end
 id endToStart
 id enterAlways
 id enterAlwaysCollapsed
+id etDetails
+id etTitle
 id exitUntilCollapsed
 id expand_activities_button
 id expanded_menu
+id fabAdd
 id fade
 id fill
 id fill_horizontal
@@ -3709,6 +3712,7 @@ layout design_navigation_menu
 layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
+layout dialog_add_task
 layout item_task
 layout m3_alert_dialog
 layout m3_alert_dialog_actions
