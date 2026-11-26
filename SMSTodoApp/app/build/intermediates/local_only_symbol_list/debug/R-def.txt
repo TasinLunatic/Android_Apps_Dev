@@ -13,6 +13,7 @@ drawable ic_launcher_foreground
 id cbDone
 id emptyState
 id etDetails
+id etPhone
 id etTitle
 id fabAdd
 id priorityBar

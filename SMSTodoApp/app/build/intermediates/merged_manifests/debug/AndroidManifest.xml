@@ -8,10 +8,9 @@
         android:minSdkVersion="26"
         android:targetSdkVersion="34" />
 
-    <!-- SMS permissions -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.READ_SMS" />
-    <!-- Android 13+ notification permission -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <permission
@@ -44,7 +43,6 @@
             </intent-filter>
         </activity>
 
-        <!-- SMS Broadcast Receiver -->
         <receiver
             android:name="com.example.week10smstask.SMSReceiver"
             android:exported="true"

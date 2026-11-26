@@ -3256,6 +3256,7 @@ id endToStart
 id enterAlways
 id enterAlwaysCollapsed
 id etDetails
+id etPhone
 id etTitle
 id exitUntilCollapsed
 id expand_activities_button

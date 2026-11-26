@@ -3255,6 +3255,7 @@ int id endToStart 0x7f0800b1
 int id enterAlways 0x7f0800b2
 int id enterAlwaysCollapsed 0x7f0800b3
 int id etDetails 0x7f0801f7
+int id etPhone 0x7f0801fa
 int id etTitle 0x7f0801f8
 int id exitUntilCollapsed 0x7f0800b4
 int id expand_activities_button 0x7f0800b5

@@ -155,26 +155,43 @@ public class MainActivity extends AppCompatActivity {
         }
 
         try {
-            String message = "New Task:\n" + title;
+            // Clean phone number (remove spaces, dashes, brackets)
+            String cleanNumber = phoneNumber.replaceAll("[\\s\\-()]", "");
+
+            // Build clear message
+            StringBuilder sb = new StringBuilder();
+            sb.append("TODO Task\n");
+            sb.append("---------\n");
+            sb.append("Title: ").append(title).append("\n");
+
             if (!TextUtils.isEmpty(details)) {
-                message += "\n" + details;
+                sb.append("Details: ").append(details).append("\n");
             }
 
+            sb.append("---------\n");
+            sb.append("From: Broadcast Receiver App");
+
+            String message = sb.toString();
+
             SmsManager smsManager = SmsManager.getDefault();
+
+            // Split long messages automatically
             ArrayList<String> parts = smsManager.divideMessage(message);
 
             if (parts.size() > 1) {
-                smsManager.sendMultipartTextMessage(phoneNumber, null, parts, null, null);
+                smsManager.sendMultipartTextMessage(cleanNumber, null, parts, null, null);
             } else {
-                smsManager.sendTextMessage(phoneNumber, null, message, null, null);
+                smsManager.sendTextMessage(cleanNumber, null, message, null, null);
             }
 
-            Toast.makeText(this, "SMS sent to " + phoneNumber, Toast.LENGTH_SHORT).show();
-            Log.i("MainActivity", "SMS sent to " + phoneNumber);
+            Toast.makeText(this, "SMS sent to " + cleanNumber, Toast.LENGTH_LONG).show();
+            Log.i("MainActivity", "SMS sent successfully to: " + cleanNumber);
+            Log.i("MainActivity", "Message content:\n" + message);
 
         } catch (Exception e) {
+            e.printStackTrace();
             Toast.makeText(this, "Failed to send SMS: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            Log.e("MainActivity", "SMS send failed", e);
+            Log.e("MainActivity", "SMS Error: " + e.getMessage());
         }
     }
 
