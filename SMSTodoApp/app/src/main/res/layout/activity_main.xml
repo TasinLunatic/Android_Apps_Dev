@@ -8,7 +8,6 @@
     android:background="#F5F7FA"
     tools:context=".MainActivity">
 
-    <!-- Top App Bar -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -20,18 +19,15 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:theme="@style/ThemeOverlay.MaterialComponents.Dark.ActionBar"
-            app:title="@string/toolbar_title"
+            app:title="Broadcast Receiver"
             app:titleTextColor="@android:color/white" />
-
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Content -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <!-- Empty State -->
         <LinearLayout
             android:id="@+id/emptyState"
             android:layout_width="match_parent"
@@ -46,13 +42,13 @@
                 android:layout_height="96dp"
                 android:src="@android:drawable/ic_menu_edit"
                 android:alpha="0.35"
-                android:contentDescription="@string/empty_icon" />
+                android:contentDescription="Empty" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="@string/empty_title"
+                android:text="No tasks yet"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="#666666" />
@@ -62,22 +58,33 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="@string/empty_subtitle"
+                android:text="Send an SMS starting with TODO\nor tap + to add a task manually"
                 android:textSize="14sp"
                 android:textColor="#999999"
                 android:lineSpacingExtra="4dp" />
-
         </LinearLayout>
 
-        <!-- Task List -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:padding="12dp"
+            android:paddingBottom="88dp"
             android:scrollbars="vertical" />
-
     </FrameLayout>
+
+    <!-- Floating Action Button -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAdd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        android:contentDescription="Add Task"
+        android:src="@android:drawable/ic_input_add"
+        app:backgroundTint="@color/teal_500"
+        app:tint="@android:color/white"
+        app:elevation="6dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
