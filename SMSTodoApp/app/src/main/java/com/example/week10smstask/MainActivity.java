@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -155,10 +156,10 @@ public class MainActivity extends AppCompatActivity {
         }
 
         try {
-            // Clean phone number (remove spaces, dashes, brackets)
+            // Clean phone number
             String cleanNumber = phoneNumber.replaceAll("[\\s\\-()]", "");
 
-            // Build clear message
+            // Build message
             StringBuilder sb = new StringBuilder();
             sb.append("TODO Task\n");
             sb.append("---------\n");
@@ -175,7 +176,6 @@ public class MainActivity extends AppCompatActivity {
 
             SmsManager smsManager = SmsManager.getDefault();
 
-            // Split long messages automatically
             ArrayList<String> parts = smsManager.divideMessage(message);
 
             if (parts.size() > 1) {
@@ -324,6 +324,7 @@ public class MainActivity extends AppCompatActivity {
             SimpleDateFormat sdf = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault());
             holder.tvTime.setText(sdf.format(new Date(bean.getCreatedAt())));
 
+            // Checkbox
             holder.cbDone.setOnCheckedChangeListener(null);
             holder.cbDone.setChecked(bean.isDone());
 
@@ -343,7 +344,8 @@ public class MainActivity extends AppCompatActivity {
                 notifyItemChanged(holder.getAdapterPosition());
             });
 
-            holder.itemView.setOnLongClickListener(v -> {
+            // Delete button click
+            holder.btnDelete.setOnClickListener(v -> {
                 new AlertDialog.Builder(MainActivity.this)
                         .setTitle("Delete Task")
                         .setMessage("Are you sure you want to delete this task?")
@@ -353,7 +355,6 @@ public class MainActivity extends AppCompatActivity {
                         })
                         .setNegativeButton("Cancel", null)
                         .show();
-                return true;
             });
         }
 
@@ -365,12 +366,14 @@ public class MainActivity extends AppCompatActivity {
         class ViewHolder extends RecyclerView.ViewHolder {
             TextView tvTask, tvTime;
             CheckBox cbDone;
+            ImageButton btnDelete;
 
             ViewHolder(@NonNull View itemView) {
                 super(itemView);
                 tvTask = itemView.findViewById(R.id.tvTask);
                 tvTime = itemView.findViewById(R.id.tvTime);
                 cbDone = itemView.findViewById(R.id.cbDone);
+                btnDelete = itemView.findViewById(R.id.btnDelete);
             }
         }
     }
